@@ -1,8 +1,11 @@
 """VisionAccess • local Streamlit entry point."""
+from base64 import b64encode
+from pathlib import Path
+
 import streamlit as st
 
 from recognition import recognize
-from processing import MATRICES, apply_kmeans, load_image, png_bytes, simulate_color_blindness
+from processing import FORMATS, MATRICES, apply_kmeans, load_image, png_bytes, simulate_color_blindness
 
 st.set_page_config(page_title="VisionAccess", layout="wide")
 SIM = "Color-Vision Simulation"
@@ -27,97 +30,144 @@ def navigate(page):
     st.session_state.page = page
 
 
-st.markdown("""
-<style>
-.block-container {max-width: 1060px; padding: 3.8rem 1.5rem 2rem}
-.brand {font-size:1.35rem;font-weight:750;letter-spacing:-.045em}
-.brand span {color:#6741b8}
-.hero {padding:clamp(2rem,7vh,5rem) 0 2rem}
-.hero h1 {font-size:clamp(2.45rem,5vw,4.2rem);letter-spacing:-.055em;
- line-height:1.07;padding:0 0 1.25rem}
-.hero h1 span {color:#6741b8}
-.hero p {max-width:630px;color:#514d64;font-size:1.12rem}
-.feature {border:1px solid #e1dcef;border-radius:18px;padding:1.4rem;background:#faf9fe;
- min-height:195px}
-.feature h2 {font-size:1.24rem;letter-spacing:-.025em;padding:.9rem 0 .35rem}
-.feature p {color:#514d64;margin:0}
-.swatch {display:flex;gap:5px;height:32px;align-items:center}
-.swatch i {display:block;width:23px;height:28px;border-radius:6px}
-.dots {width:80px;height:32px;background:radial-gradient(circle,#6947b9 3px,
- transparent 3.5px) 0 0/13px 11px}
-button[data-testid="stBaseButton-primary"] {font-weight:600}
-</style>
-""", unsafe_allow_html=True)
-home = st.session_state.get("page", "home") == "home"
-brand, nav = st.columns([4, 1])
-brand.markdown('<div class="brand">Vision<span>Access</span></div>', unsafe_allow_html=True)
-if home:
-    st.markdown("""<section class="hero"><h1>Explore Colors.<br>
-    <span>Improve Accessibility.</span></h1>
-    <p>Understand how images may appear under different color-vision conditions
-    and explore AI-powered hidden number recognition.</p></section>""", unsafe_allow_html=True)
-    left, right = st.columns(2)
-    left.markdown(f"""<section class="feature"><div class="swatch" aria-hidden="true">
-    <i style="background:#6645af"></i><i style="background:#9679d2"></i>
-    <i style="background:#e58c71"></i><i style="background:#43877b"></i></div>
-    <h2>{SIM}</h2><p>Explore four different color-vision simulations.</p></section>""",
-                  unsafe_allow_html=True)
-    right.markdown(f"""<section class="feature"><div class="dots" aria-hidden="true"></div>
-    <h2>{DOTS}</h2><p>Find a single digit in a colored-dot pattern using a CNN.</p></section>""", unsafe_allow_html=True)
-    st.caption("Single-digit CNN trained on synthetic patterns · For educational use only")
-    st.button("Get Started", type="primary", on_click=navigate, args=("analysis",))
+def select_page():
+    if st.session_state.va_menu == "Image Analysis":
+        navigate("analysis")
+
+
+def show_home():
+    assets = Path(__file__).parent / "assets"
+    st.html(assets / "home.css")
+    with st.container(key="va_home", gap=None):
+        with st.container(key="va_nav", horizontal=True, vertical_alignment="center"):
+            st.html('<div class="va-brand">Vision<span>Access</span></div>')
+            st.html('<a class="va-current" href="./" target="_self" aria-current="page">Home</a>',
+                    width="content")
+            st.pills("Navigation", ["Image Analysis"],
+                     key="va_menu", on_change=select_page, label_visibility="collapsed")
+
+        with st.container(key="va_hero"):
+            copy, art = st.columns([56, 44], vertical_alignment="center")
+            with copy:
+                st.html("""<section class="va-copy">
+                    <h1>Explore Colors.<br>Improve Accessibility.</h1>
+                    <p>Understand how images may appear under different color-vision
+                    conditions and explore AI-powered hidden number recognition.</p>
+                </section>""")
+                st.button("Get Started", type="primary", key="va_start",
+                          on_click=navigate, args=("analysis",))
+            with art:
+                illustration = b64encode((assets / "studio.svg").read_bytes()).decode("ascii")
+                st.html(f'<img class="va-art" src="data:image/svg+xml;base64,{illustration}" '
+                        'alt="Laptop displaying an eye symbol beside two books">')
+
+        st.html("""<section class="va-cards">
+            <article>
+                <div class="va-swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <h2>Color-Vision Simulation</h2>
+                <p>Explore four different color-vision simulations.</p>
+            </article>
+            <article>
+                <div class="va-dots" aria-hidden="true"></div>
+                <h2>Hidden Number Detection</h2>
+                <p>Find a single digit in a colored-dot pattern using a CNN.</p>
+            </article>
+        </section>""")
+
+
+def show_number_results(image):
+    original, mask, output = st.columns(3)
+    with original.container(key="digit_original", height=270, vertical_alignment="center"):
+        st.image(image, caption="Original Image", width="stretch")
+    if "result" not in st.session_state:
+        return
+    enhanced = st.session_state.result
+    prediction = st.session_state.get("prediction")
+    with mask.container(key="digit_mask", height=270, vertical_alignment="center"):
+        if enhanced is None:
+            st.write("No distinct color groups found. Try a clearer colored-dot image.")
+        else:
+            st.image(enhanced, caption="Enhanced Image", width="stretch")
+    with output.container(key="digit_result", height=270, vertical_alignment="center", gap=None):
+        if prediction is None:
+            st.html('<h2 class="digit-title">AI Detected Number</h2>')
+            st.write("Number not confidently recognized.")
+        else:
+            digit, score = prediction
+            score_text = "≥99.9%" if score >= .999 else f"{score:.1%}"
+            # Announce the label and value together, even when displayed on separate lines.
+            st.header(f"AI Detected Number: {digit}", anchor=False)
+            st.html(f"""<div aria-hidden="true">
+                <div class="digit-title">AI Detected Number</div>
+                <strong class="digit-value">{digit}</strong>
+            </div>""")
+            st.write(f"Model Score: {score_text}")
+    if enhanced is not None:
+        with st.container(key="digit_download", horizontal_alignment="center"):
+            st.download_button("Download enhanced image", png_bytes(enhanced),
+                               "visionaccess-enhanced.png", "image/png",
+                               on_click="ignore", type="primary")
+
+
+if st.session_state.get("page", "home") == "home":
+    show_home()
 else:
-    nav.button("Home", on_click=navigate, args=("home",))
-    st.title("Image Analysis")
-    mode = st.segmented_control("Choose a feature", [SIM, DOTS], default=SIM,
-                                width="stretch", key="feature", on_change=choose_feature)
-    st.session_state.active_feature = mode
-    simulation = mode == SIM
-    if simulation:
-        st.write("Compare an image with an approximate simulation. This is not a medical diagnosis.")
-    else:
-        st.write("Upload a colored-dot pattern containing one digit (0–9).")
-        st.info("The CNN learned from synthetic images. Real plates may give incorrect results. "
-                "Model scores can be high even for wrong answers.")
-    upload = st.file_uploader("Upload image" if simulation else "Upload colored-dot image",
-                              type=["jpg", "jpeg", "png"], on_change=clear_result,
-                              help="Still images up to 12 megapixels. Transparency appears white.")
-    st.caption("Processed locally in memory · No cloud uploads · Preview limited to 1,280 px")
-    condition = st.selectbox("Vision condition", list(MATRICES), on_change=clear_result) if simulation else None
-    image = None
-    if upload is not None:
-        try:
-            image = load_image(upload.getvalue(), upload.name)
-        except ValueError as error:
-            st.error(str(error))
-    if st.button("Generate" if simulation else "Detect Number", type="primary", disabled=image is None):
-        st.session_state.result = (simulate_color_blindness(image, condition)
-                                   if simulation else apply_kmeans(image))
-        if not simulation and st.session_state.result is not None:
+    assets = Path(__file__).parent / "assets"
+    st.html(assets / "analysis.css")
+    with st.container(key="analysis_nav", horizontal=True, vertical_alignment="center"):
+        st.html('<div class="analysis-brand">Vision<span>Access</span></div>')
+        st.button("Home", key="analysis_home", type="tertiary", on_click=navigate, args=("home",))
+        st.html('<a class="analysis-current" href="#image-analysis" aria-current="page">'
+                'Image Analysis</a>', width="content")
+
+    with st.container(key="analysis_panel"):
+        st.html("""<div class="analysis-intro">
+            <h1 id="image-analysis">Image Analysis</h1>
+            <p>Choose a feature to analyze your image.</p>
+        </div>""")
+        mode = st.segmented_control("Choose a feature", [SIM, DOTS], default=SIM,
+                                    width="stretch", key="feature", on_change=choose_feature,
+                                    label_visibility="collapsed")
+        st.session_state.active_feature = mode
+        simulation = mode == SIM
+        upload_key = "simulation_upload" if simulation else "number_upload"
+        has_file = st.session_state.get(upload_key) is not None
+        with st.container(key="upload_selected" if has_file else "upload_empty"):
+            upload = st.file_uploader(
+                "Upload Image", type=list(FORMATS), on_change=clear_result,
+                key=upload_key,
+                help="Processed locally. Up to 8 MB and 12 megapixels. GIFs use the first frame. "
+                     "Transparency appears white. Simulations are approximate and non-diagnostic.",
+            )
+        condition = (st.selectbox("Vision Condition", list(MATRICES), on_change=clear_result,
+                                  key="vision_condition") if simulation else None)
+        image = None
+        if upload is not None:
             try:
-                st.session_state.prediction = recognize(st.session_state.result)
-            except (OSError, ValueError, KeyError):
-                st.session_state.prediction = None
-                st.warning("CNN unavailable. You can still download the enhanced image.")
-    if image is not None:
-        left, right = st.columns(2)
-        if not simulation and "result" in st.session_state:
-            left.write("Original colored-dot image")
-        left.image(image, caption="Original", width="stretch")
-        if "result" in st.session_state:
-            result = st.session_state.result
-            if not simulation:
-                prediction = st.session_state.get("prediction")
-                if prediction is None:
-                    right.write("Number not confidently recognized.")
-                else:
-                    digit, score = prediction
-                    score_text = "≥99.9%" if score >= .999 else f"{score:.1%}"
-                    right.write(f"**Predicted digit: {digit}** · Model score {score_text}")
-            if result is None:
-                right.warning("No distinct color groups found. Try a clearer colored-dot image.")
-            else:
-                right.image(result, caption=condition or "Enhanced color mask", width="stretch")
-                right.download_button("Download simulation" if simulation else "Download enhanced image",
-                                      png_bytes(result), f"visionaccess-{condition or 'enhanced'}.png",
-                                      "image/png", on_click="ignore")
+                image = load_image(upload.getvalue(), upload.name)
+            except ValueError as error:
+                st.error(str(error))
+        with st.container(key="analysis_action", horizontal_alignment="center"):
+            run = st.button("Generate" if simulation else "Detect Number", type="primary",
+                            disabled=image is None, width=184)
+        if run:
+            st.session_state.result = (simulate_color_blindness(image, condition)
+                                       if simulation else apply_kmeans(image))
+            if not simulation and st.session_state.result is not None:
+                try:
+                    st.session_state.prediction = recognize(st.session_state.result)
+                except (OSError, ValueError, KeyError):
+                    st.session_state.prediction = None
+                    st.warning("CNN unavailable. You can still download the enhanced image.")
+        if image is not None and not simulation:
+            show_number_results(image)
+        elif image is not None:
+            left, right = st.columns(2)
+            left.image(image, caption="Original Image", width="stretch")
+            if simulation and "result" in st.session_state:
+                result = st.session_state.result
+                right.image(result, caption=condition, width="stretch")
+                with st.container(key="simulation_download", horizontal_alignment="center"):
+                    st.download_button("Download simulation", png_bytes(result),
+                                       f"visionaccess-{condition}.png", "image/png",
+                                       on_click="ignore", type="primary")

@@ -9,10 +9,28 @@ THRESHOLD = 0.90
 REJECT = 10
 
 
+def _digit_bounds(ink):
+    """Ignore distant flecks only when a single connected shape holds 99% of the ink."""
+    bounds = cv2.boundingRect(ink)
+    count, _, stats, _ = cv2.connectedComponentsWithStats(ink)
+    if count <= 2:
+        return bounds
+    parts = stats[1:]
+    x, y, w, h, area = parts[parts[:, cv2.CC_STAT_AREA].argmax()]
+    if area < .99 * parts[:, cv2.CC_STAT_AREA].sum():
+        return bounds  # Preserve broken strokes and possible multi-digit inputs.
+    margin = max(w, h) * .2
+    near = parts[(parts[:, 0] < x + w + margin) & (parts[:, 0] + parts[:, 2] > x - margin)
+                 & (parts[:, 1] < y + h + margin) & (parts[:, 1] + parts[:, 3] > y - margin)]
+    left, top = near[:, :2].min(axis=0)
+    right, bottom = (near[:, :2] + near[:, 2:4]).max(axis=0)
+    return left, top, right - left, bottom - top
+
+
 def prepare(mask):
     """Center the dark foreground in a 32-square canvas, preserving aspect."""
     ink = 255 - np.asarray(mask, dtype=np.uint8)
-    x, y, w, h = cv2.boundingRect(ink)
+    x, y, w, h = _digit_bounds(ink)
     if min(w, h) < 3:
         return None
     scale = 26 / max(w, h)

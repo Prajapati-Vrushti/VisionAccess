@@ -43,6 +43,12 @@ models/
 *.[pP][nN][gG]
 *.[wW][eE][bB][pP]
 *.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[aA][vV][iI][fF]
+*.[bB][mM][pP]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[gG][iI][fF]
 *.npz
 *.npy
 *.pkl

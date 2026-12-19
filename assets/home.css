@@ -1,0 +1,61 @@
+.st-key-va_home {
+  max-width: 1100px;
+  margin-inline: auto;
+  color: #19243e;
+  --accent: #7046c5;
+}
+.st-key-va_nav {
+  border-bottom: 1px solid #e5e3ed;
+  padding-bottom: 14px;
+}
+.va-brand {font-size: 1.55rem; font-weight: 750; letter-spacing: -.045em; line-height: 1.5}
+.va-brand span {color: var(--accent)}
+.st-key-va_menu button {
+  color: #26304a; background: transparent; border: 0; border-radius: 0;
+  padding: .45rem .05rem; margin-left: 1rem; font-weight: 550;
+}
+.st-key-va_menu button:hover {color: var(--accent); background: transparent}
+.st-key-va_nav a.va-current {
+  display: inline-block; font-weight: 600; text-decoration: none; padding: .45rem 0;
+  color: var(--accent); border-bottom: 2px solid var(--accent);
+}
+.st-key-va_hero {padding: clamp(2.3rem, 6vh, 4rem) 0 clamp(2rem, 5vh, 3.4rem)}
+.va-copy {container-type: inline-size}
+.va-copy h1 {
+  color: #18233e; font-size: min(9.35cqw, 3.55rem); font-weight: 750;
+  line-height: 1.14; letter-spacing: -.045em; padding: 0 0 0 3.5%;
+  border-left: 5px solid #b69bea; margin: 0;
+}
+.va-copy p {
+  color: #505b72; font-size: 1.115rem; line-height: 1.65;
+  max-width: 29rem; margin: 1.4rem 0 .65rem;
+}
+.st-key-va_start button {
+  padding: .75rem 1.95rem; border-radius: 9px; background: var(--accent);
+  border-color: var(--accent); font-weight: 600; color: white;
+}
+.st-key-va_start button:hover {background: #5934a5; border-color: #5934a5}
+.va-art {display: block; width: 100%; max-width: 480px; margin: auto}
+.va-cards {display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem}
+.va-cards article {
+  padding: 1.55rem 1.8rem; border: 1px solid #e3dcf6; border-radius: 16px;
+  background: #faf9ff; box-shadow: 0 3px 9px #39227504;
+}
+.va-cards h2 {color: #19243e; font-size: 1.3rem; letter-spacing: -.02em; margin: 0; padding: .85rem 0 .4rem}
+.va-cards p {color: #505971; line-height: 1.5; margin: 0}
+.va-swatches {display: flex; gap: 6px; height: 29px; align-items: center}
+.va-swatches i {width: 24px; height: 24px; border-radius: 5px; background: #7952c5}
+.va-swatches i:nth-child(2) {background: #ab8ade}
+.va-swatches i:nth-child(3) {background: #ef9877}
+.va-swatches i:nth-child(4) {background: #4da99b}
+.va-dots {width: 65px; height: 29px; background: radial-gradient(circle,#825bcc 3px,transparent 3.4px) 0 0/11px 10px}
+@media (max-width: 760px) {
+  .va-cards {grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 1rem}
+  .va-cards article {padding: 1.25rem}
+  .st-key-va_nav a.va-current {font-size: .9rem}
+  .va-brand {font-size: 1.2rem}
+  .st-key-va_menu button {margin-left: .3rem; font-size: .9rem}
+  .va-copy p {font-size: 1rem; margin-top: 1.1rem}
+  .va-art {max-width: 330px}
+  .st-key-va_hero {padding: 2rem 0 1.4rem}
+}

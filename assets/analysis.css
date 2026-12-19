@@ -1,0 +1,113 @@
+.st-key-analysis_nav, .st-key-analysis_panel {
+  --ink: #19243e;
+  --purple: #7046c5;
+  --line: #d8d0eb;
+  color: var(--ink);
+  margin-inline: auto;
+}
+.st-key-analysis_nav {
+  max-width: 1100px;
+  border-bottom: 1px solid #e5e3ed;
+  padding-bottom: 14px;
+}
+.analysis-brand {font-size: 1.55rem; font-weight: 750; letter-spacing: -.045em; line-height: 1.5}
+.analysis-brand span {color: var(--purple)}
+.st-key-analysis_home button {color: var(--ink); padding: .45rem 1rem .45rem 0}
+.st-key-analysis_home button:hover {color: var(--purple); background: transparent}
+.st-key-analysis_nav a.analysis-current {
+  display: inline-block; padding: .45rem 0; border-bottom: 2px solid var(--purple);
+  font-weight: 600; color: var(--purple); text-decoration: none;
+}
+.st-key-analysis_panel {max-width: 900px; padding-top: 1.25rem}
+.analysis-intro h1 {
+  border-left: 5px solid #ab8ade; padding: 0 0 0 1rem; margin: 0;
+  color: var(--ink); font-size: clamp(2rem, 4vw, 2.7rem); line-height: 1.15;
+  letter-spacing: -.04em; scroll-margin-top: 10rem;
+}
+.analysis-intro p {font-size: 1.06rem; color: #576079; margin: .75rem 0 .6rem}
+.st-key-feature [role="radiogroup"] {display: grid; grid-template-columns: 1fr 1fr; gap: 0}
+.st-key-feature button {
+  width: 100%; min-width: 0; height: 100%; padding: .8rem .5rem;
+  color: var(--ink); background: white; border: 1px solid var(--line);
+}
+.st-key-feature button:first-child {border-radius: 10px 0 0 10px}
+.st-key-feature button:last-child {border-radius: 0 10px 10px 0}
+.st-key-feature button:hover {background: #faf8ff}
+.st-key-feature button[kind="segmented_controlActive"] {
+  color: #6037b0; background: #f1ecff; border-color: #a88bdf;
+}
+.st-key-feature button p, .st-key-analysis_panel label p {font-weight: 600; font-size: 1.02rem}
+.st-key-analysis_panel label {margin-top: .35rem; color: var(--ink)}
+/* Keep the native drop target, file input, upload button and error messages. */
+.st-key-analysis_panel section[role="presentation"] {
+  flex-direction: column; justify-content: center; align-items: center;
+  gap: .85rem; padding: 1.35rem 1rem; border: 1.5px dashed #b8a4e5;
+  border-radius: 12px; background: #faf9ff; text-align: center;
+}
+.st-key-analysis_panel section[role="presentation"]:hover {background: #f6f2ff}
+.st-key-upload_selected section[role="presentation"] {padding-block: .6rem}
+.st-key-upload_empty section[role="presentation"]::before {
+  content: "Drag and drop an image here, or click to browse.";
+  color: #4e5770; padding-top: 2.8rem; line-height: 1.5;
+  background: center top / 34px 34px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237046c5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5'/%3E%3C/svg%3E");
+}
+.st-key-analysis_panel [data-testid="stFileUploaderDropzoneInstructions"] {display: none}
+.st-key-analysis_panel section[role="presentation"] button:has(p) {
+  background: white; color: #633eb2; border: 1px solid #bba6e8;
+  padding: .5rem 1.25rem; border-radius: 8px; font-weight: 600;
+}
+.st-key-analysis_panel section[role="presentation"] button:has(p):hover {border-color: var(--purple)}
+.st-key-analysis_panel section[role="presentation"] button:has(p) [data-testid="stIconMaterial"] {display: none}
+.st-key-analysis_panel section[role="presentation"] button:has(p) p {font-size: 0}
+.st-key-analysis_panel section[role="presentation"] button:has(p) p::after {content: "Browse Files"; font-size: .96rem}
+.st-key-vision_condition [data-baseweb="select"] > div {
+  min-height: 48px; background: white; color: var(--ink); border: 1px solid var(--line);
+  border-radius: 9px; padding-inline: .3rem; align-items: center;
+}
+.st-key-vision_condition [data-baseweb="select"] > div:is(:hover,:focus-within) {border-color: #9270d4}
+.st-key-analysis_action {padding: .65rem 0 1rem}
+.st-key-simulation_download button {padding-inline: 1.5rem}
+.st-key-analysis_action button, .st-key-simulation_download button {
+  min-height: 48px; border-radius: 9px; font-weight: 600;
+  color: white; background: var(--purple); border: 0;
+}
+.st-key-analysis_action button:disabled {opacity: 1; background: #8062c0; color: white}
+.st-key-analysis_action button:enabled:hover, .st-key-simulation_download button:enabled:hover {background: #5934a5}
+@media (max-width: 760px) {
+  .analysis-brand {font-size: 1.2rem}
+  .st-key-analysis_home button {padding-right: .3rem}
+  .st-key-analysis_nav a.analysis-current, .st-key-analysis_home button p {font-size: .9rem}
+  .st-key-analysis_panel {padding-top: .5rem}
+  .st-key-feature button p {font-size: .94rem; white-space: normal; line-height: 1.3}
+  .st-key-feature button {padding: .65rem .3rem}
+}
+
+/* Hidden Number Detection results */
+.st-key-digit_original, .st-key-digit_mask, .st-key-digit_result {
+  background: white; border: 1px solid #e3dfef; border-radius: 12px;
+  text-align: center; box-shadow: 0 2px 6px #32215a05;
+}
+.st-key-digit_original img, .st-key-digit_mask img {
+  height: 198px; width: 100%; object-fit: contain;
+}
+.st-key-digit_result .digit-title {
+  color: var(--ink); font-size: 1.15rem; font-weight: 650; margin: 0; padding: 0;
+}
+.st-key-digit_result .digit-value {
+  display: block; margin: .65rem 0; color: #502892;
+  font-size: 5.5rem; line-height: 1.1; font-weight: 750;
+}
+.st-key-digit_result p, .st-key-digit_mask p {
+  color: #566078; font-size: .96rem; margin: 0; text-align: center;
+}
+/* Retain a complete accessible heading alongside the visual number. */
+.st-key-digit_result h2:not(.digit-title) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  padding: 0; margin: -1px; clip-path: inset(50%); white-space: nowrap;
+}
+.st-key-digit_download {padding-top: .65rem}
+.st-key-digit_download button {
+  padding-inline: 1.5rem; min-height: 48px; border-radius: 9px;
+  font-weight: 600; color: white; background: var(--purple); border: 0;
+}
+.st-key-digit_download button:enabled:hover {background: #5934a5}

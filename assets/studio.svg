@@ -1,0 +1,60 @@
+<svg class="va-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 350" role="img" aria-labelledby="title">
+  <title id="title">A laptop showing an eye symbol beside two lavender books</title>
+  <defs>
+    <linearGradient id="case" x2=".9" y2="1">
+      <stop stop-color="#e9e8f2"/><stop offset="1" stop-color="#aaa9c2"/>
+    </linearGradient>
+    <linearGradient id="display" x2="1" y2="1">
+      <stop stop-color="#f5f2ff"/><stop offset="1" stop-color="#d6caf9"/>
+    </linearGradient>
+    <linearGradient id="deck" x2=".2" y2="1">
+      <stop stop-color="#c5c4d7"/><stop offset="1" stop-color="#f1f0f8"/>
+    </linearGradient>
+    <linearGradient id="spine">
+      <stop stop-color="#7960bc"/><stop offset=".12" stop-color="#a991e4"/><stop offset="1" stop-color="#bca8ee"/>
+    </linearGradient>
+    <pattern id="keys" width="19" height="12" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="16.5" height="9.5" rx="1.8" fill="#79778e"/>
+    </pattern>
+    <radialGradient id="shadow">
+    </radialGradient>
+  </defs>
+  <ellipse cx="257" cy="293" rx="258" ry="33" fill="url(#shadow)"/>
+  <!-- Screen shell and inset bezel -->
+  <path d="M100 51Q98 36 113 35L390 22Q404 21 406 35L425 236L119 248Z" fill="url(#case)" stroke="#9391a9" stroke-width="1.5"/>
+  <path d="M95 52Q94 39 107 38L386 25Q398 24 400 37L420 237L115 249Z" fill="#49485f"/>
+  <path d="M106 55Q106 50 111 50L384 37Q389 37 390 42L407 222L125 233Z" fill="url(#display)"/>
+  <circle cx="247" cy="37" r="2.4" fill="#aaa8bc"/>
+  <g transform="matrix(1 -.045 .095 1 256 135)">
+    <circle r="67" fill="white" opacity=".86"/>
+    <path d="M-50 0Q0-65 50 0Q0 65-50 0Z" fill="#efeafe" stroke="#7454be" stroke-width="6" stroke-linejoin="round"/>
+    <circle r="22" fill="#8869d3"/>
+    <circle r="12" fill="#50358f"/>
+    <circle cx="7" cy="-8" r="5.5" fill="white"/>
+  </g>
+  <!-- Aluminium base, keyboard and trackpad -->
+  <path d="M29 288L115 244L420 232L411 279L394 302Q391 307 380 307L43 304Q30 303 29 288Z" fill="url(#case)" stroke="#9998b0" stroke-width="1.5"/>
+  <path d="M30 286L115 243L421 232L397 292Q396 296 389 296L35 294Q23 294 30 286Z" fill="url(#deck)" stroke="#b0afc2" stroke-width="1.2"/>
+  <path d="M128 244L400 234" stroke="#67677e" stroke-width="4" stroke-linecap="round"/>
+  <g transform="matrix(1 -.026 -1 .54 119 249)">
+    <rect width="266" height="44" rx="3" fill="url(#keys)"/>
+    <rect x="84" y="36" width="91" height="10" rx="2" fill="#79778e"/>
+  </g>
+  <path d="M171 276L259 275L248 290H148Z" fill="#e4e3ef" stroke="#b6b4c9"/>
+  <path d="M158 295H242L236 300H166Z" fill="#9694ae"/>
+  <!-- Two clothbound books -->
+  <g stroke-linejoin="round">
+    <path d="M337 246L404 223L497 235L498 273L429 302L328 285Z" fill="#7556ba" stroke="#684ca5" stroke-width="2"/>
+    <path d="M427 262L494 238L494 269L428 296Z" fill="#fffefc"/>
+    <path d="M436 277L490 256M432 289L486 267" stroke="#dad5ea" stroke-width="1.5"/>
+    <path d="M330 245L430 260Q422 281 430 302L329 286Q316 268 330 245Z" fill="url(#spine)" stroke="#7455b4" stroke-width="1.5"/>
+    <path d="M340 250Q332 268 341 285M413 262Q407 278 414 295" fill="none" stroke="#ede5ff" stroke-width="2"/>
+    <path d="M315 204L381 184L487 196L488 234L419 261L312 245Z" fill="#b1a2db" stroke="#9481c5" stroke-width="2"/>
+    <path d="M417 224L484 200L484 231L418 256Z" fill="#fffefa"/>
+    <path d="M426 237L479 218M423 248L475 229" stroke="#e1dceb" stroke-width="1.5"/>
+    <path d="M314 204L418 219Q411 240 419 261L312 245Q298 224 314 204Z" fill="#e3dcf8" stroke="#a294ce" stroke-width="1.6"/>
+    <path d="M314 204L379 181L487 196L418 221Z" fill="#f0ebff" stroke="#a294ce" stroke-width="1.6"/>
+    <path d="M326 211Q319 226 326 243M402 222Q397 237 404 254" fill="none" stroke="#b7a6e1" stroke-width="2.5"/>
+    <path d="M449 234L461 229V251L455 249L449 256Z" fill="#7954bd"/>
+  </g>
+</svg>

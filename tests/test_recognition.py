@@ -31,5 +31,20 @@ class RecognitionTests(unittest.TestCase):
             result = recognize(mask)
             self.assertEqual(None if result is None else result[0], expected)
 
+    def test_crop_ignores_only_minor_distant_noise(self):
+        clean = np.full((120, 120), 255, np.uint8)
+        clean[30:90, 45:65] = 0
+        noisy = clean.copy()
+        noisy[3:6, 3:6] = 0
+        np.testing.assert_array_equal(prepare(noisy), prepare(clean))
+
+        # A nearby disconnected stroke or a second substantial shape must remain.
+        nearby = clean.copy()
+        nearby[24:27, 49:52] = 0
+        self.assertFalse(np.array_equal(prepare(nearby), prepare(clean)))
+        separate = clean.copy()
+        separate[30:90, 90:100] = 0
+        self.assertFalse(np.array_equal(prepare(separate), prepare(clean)))
+
     def test_blank(self):
         self.assertIsNone(recognize(Image.new("L", (64, 64), 255)))

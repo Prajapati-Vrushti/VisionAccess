@@ -7,16 +7,52 @@ import numpy as np
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
-from processing import MAX_BYTES, apply_kmeans, load_image, png_bytes, simulate_color_blindness
+from processing import FORMATS, MAX_BYTES, apply_kmeans, load_image, png_bytes, simulate_color_blindness
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
 
 
 class ProcessingTests(unittest.TestCase):
+    def test_image_formats(self):
+        extensions = ["jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff", "gif"]
+        if "avif" in FORMATS and "AVIF" in Image.SAVE:
+            extensions.append("avif")
+        for ext in extensions:
+            with self.subTest(ext=ext):
+                buf = BytesIO()
+                Image.new("RGB", (24, 16), "red").save(buf, FORMATS[ext])
+                image = load_image(buf.getvalue(), "sample." + ext.upper())
+                self.assertEqual((image.mode, image.size), ("RGB", (24, 16)))
+                self.assertGreater(image.getpixel((5, 5))[0], 220)
+
+    def test_first_gif_frame(self):
+        buf = BytesIO()
+        Image.new("RGB", (12, 16), "red").save(buf, "GIF", save_all=True,
+            append_images=[Image.new("RGB", (12, 16), "blue")])
+        self.assertEqual(load_image(buf.getvalue(), "animated.gif").getpixel((0, 0)),
+                         (255, 0, 0))
+
+    def test_webp_alpha_and_orientation(self):
+        buf = BytesIO()
+        exif = Image.Exif()
+        exif[274] = 6
+        image = Image.new("RGBA", (20, 10), (0, 0, 0, 0))
+        image.putpixel((0, 0), (255, 0, 0, 255))
+        image.save(buf, "WEBP", exif=exif, lossless=True)
+        data = buf.getvalue()
+        clean = load_image(data, "image.webp")
+        self.assertEqual(clean.size, (10, 20))
+        self.assertEqual(clean.getpixel((9, 0)), (255, 0, 0))
+        self.assertEqual(clean.getpixel((0, 0)), (255, 255, 255))
+        self.assertFalse(clean.info)
+        with self.assertRaises(ValueError):
+            load_image(data[:len(data)//2], "broken.webp")
+
     def test_invalid_uploads(self):
         png = (SAMPLES / "dots-7.png").read_bytes()
         for data, name in [(b"", "a.png"), (b"bad", "a.jpg"), (png, "a.jpg"),
                            (png, "a.gif"), (png[:200], "a.png"),
+                           (b"%PDF-1.7", "a.webp"), (png, "a.pdf"),
                            (b"x" * (MAX_BYTES + 1), "a.png"),
                            (png_bytes(Image.new("1", (4000, 3001))), "large.png")]:
             with self.subTest(name=name), self.assertRaises(ValueError):
@@ -95,16 +131,28 @@ class StudioTests(unittest.TestCase):
         app.file_uploader[0].upload("bad.png", b"x", "image/png").run()
         self.assertTrue(app.error)
         app.file_uploader[0].clear().run()
-        data = (SAMPLES / "dots-7.png").read_bytes()
-        app.file_uploader[0].upload("plate.png", data, "image/png").run()
+        buf = BytesIO()
+        with Image.open(SAMPLES / "dots-7.png") as plate:
+            plate.save(buf, "WEBP", lossless=True)
+        data = buf.getvalue()
+        app.file_uploader[0].upload("plate.webp", data, "image/webp").run()
         app.button[1].click().run()
         self.assertEqual(len(app.get("download_button")), 1)
         app.selectbox[0].select("Tritanopia").run()
         self.assertFalse(app.get("download_button"))
         app.segmented_control[0].select("Hidden Number Detection").run()
-        app.file_uploader[0].upload("plate.png", data, "image/png").run()
+        app.file_uploader[0].upload("plate.webp", data, "image/webp").run()
         app.button[1].click().run()
-        self.assertTrue(any("Predicted digit: 7" in m.value for m in app.markdown))
+        self.assertEqual(app.header[0].value, "AI Detected Number: 7")
+        self.assertTrue(any("Model Score:" in m.value and "%" in m.value
+                            for m in app.markdown))
+        app.file_uploader[0].clear().run()
+        low_score = (SAMPLES.parent / "docs/test-330001.png").read_bytes()
+        app.file_uploader[0].upload("uncertain.png", low_score, "image/png").run()
+        app.button[1].click().run()
+        self.assertFalse(app.header)
+        self.assertTrue(any(m.value == "Number not confidently recognized." for m in app.markdown))
+        self.assertEqual(len(app.get("download_button")), 1)
         app.file_uploader[0].clear().run()
         app.file_uploader[0].upload("pair.png", (SAMPLES / "dots-23.png").read_bytes(), "image/png").run()
         app.button[1].click().run()

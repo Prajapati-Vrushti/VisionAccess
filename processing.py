@@ -9,25 +9,54 @@ from sklearn.cluster import KMeans
 from threadpoolctl import threadpool_limits
 
 cv2.setNumThreads(1)
+
+try:
+    from pillow_heif import register_heif_opener
+except (ImportError, OSError):
+    pass  # Optional native decoder. The other formats remain available.
+else:
+    register_heif_opener()
+
 MAX_BYTES = 8 * 1024**2
 MAX_PIXELS = 12_000_000
-FORMATS = {"jpg": "JPEG", "jpeg": "JPEG", "png": "PNG"}
+
+# Never pass arbitrary extensions to Pillow or enable document readers.
+_ALLOWED = ("jpg", "jpeg", "png", "webp", "bmp", "tiff", "tif", "gif", "avif", "heic", "heif")
+_registered = Image.registered_extensions()
+FORMATS = {ext: _registered["." + ext] for ext in _ALLOWED
+           if _registered.get("." + ext) in Image.OPEN}
+
+# Some Pillow builds register AVIF even when libavif has no AV1 decoder.
+if "avif" in FORMATS and Image.OPEN["AVIF"][0].__module__ == "PIL.AvifImagePlugin":
+    from PIL import AvifImagePlugin
+
+    if not AvifImagePlugin.SUPPORTED or not any(
+        AvifImagePlugin._avif.decoder_codec_available(codec)
+        for codec in ("dav1d", "aom", "libgav1")
+    ):
+        FORMATS.pop("avif")
 
 
 def load_image(data, name):
-    """Treat the name only as a format hint. Never open a user-supplied path."""
+    """Use only the suffix as a decoder hint. Return a metadata-free RGB preview."""
+    if len(data) > MAX_BYTES:
+        raise ValueError("Choose an image up to 8 MB.")
     fmt = FORMATS.get(name.rpartition(".")[2].lower()) if "." in name else None
-    if not fmt or not 0 < len(data) <= MAX_BYTES:
-        raise ValueError("Choose a JPG, JPEG or PNG up to 8 MB.")
+    if not fmt:
+        raise ValueError("Unsupported image format. Try a PNG or JPEG.")
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(BytesIO(data), formats=[fmt]) as probe:
-                if probe.width * probe.height > MAX_PIXELS or max(probe.size) > 12000:
+                if probe.format != fmt:
                     raise ValueError
-                if getattr(probe, "is_animated", False):
+                if probe.width * probe.height > MAX_PIXELS or max(probe.size) > 12000:
+                    raise Image.DecompressionBombError
+                if fmt != "GIF" and getattr(probe, "is_animated", False):
                     raise ValueError
                 probe.verify()
+
+            # Reopen after verification. Pillow starts at frame zero, including GIF.
             with Image.open(BytesIO(data), formats=[fmt]) as source:
                 source.load()
                 source.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
@@ -35,9 +64,11 @@ def load_image(data, name):
                 clean = Image.new("RGB", oriented.size, "white")
                 clean.paste(oriented, mask=oriented.getchannel("A"))
                 return clean
+    except (Image.DecompressionBombWarning, Image.DecompressionBombError) as exc:
+        raise ValueError("Choose an image up to 12 megapixels and 12,000 pixels per side.") from exc
     except Exception as exc:
-        raise ValueError("Use a valid, still JPG or PNG matching its extension, "
-                         "up to 12 megapixels and 12,000 pixels per side.") from exc
+        raise ValueError("Cannot read this image. Check the file and its extension, "
+                         "or try a still PNG or JPEG.") from exc
 
 
 def png_bytes(image):
