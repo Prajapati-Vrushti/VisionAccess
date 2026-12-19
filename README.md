@@ -1,8 +1,12 @@
 # VisionAccess — AI Color Accessibility Studio
 
-Explore how a color-coded graphic might look under four color-vision conditions. For colored-dot patterns, isolate the foreground dots and use a small CNN to identify a single digit.
+VisionAccess is a local image analysis app for exploring color vision and enhancing colored-dot patterns. It is an educational tool and cannot diagnose vision conditions.
 
-**Current status** — Simulation and K-Means enhancement work locally. A small CNN recognizes single digits in synthetic colored-dot patterns. Its model score is uncalibrated and can be high even when the answer is wrong. These are educational approximations and cannot diagnose vision conditions.
+## Feature status
+
+- **Completed · Color-Vision Simulation** — Compare an original image with one of four simulated views and download the result.
+- **Completed · Colored-dot enhancement** — K-Means groups dots by color to produce a downloadable black-and-white mask when the colors separate clearly.
+- **Experimental · CNN recognition** — A small CNN attempts to identify a single digit in the mask. It can miss a visible digit or return an incorrect prediction with a high score. Recognition remains unreliable on real-world images.
 
 ## Website Preview
 
@@ -12,7 +16,7 @@ Explore how a color-coded graphic might look under four color-vision conditions.
 
 ![Red strawberries appear olive in the protanopia simulation, while the blueberries remain blue](docs/screenshots/protanopia.jpg)
 
-**Hidden Number Detection** — The black-and-white mask makes the 7 easier to see in the colored dots.
+**Hidden Number Detection** — The mask makes the 7 easier to see. This example shows enhancement only. The CNN did not return a digit.
 
 ![Orange and olive dot pattern beside the enhanced image showing a black 7](docs/screenshots/hidden-number.png)
 
@@ -32,9 +36,9 @@ Open [the local app](http://127.0.0.1:8501) and select **Get Started**. Stop wit
 ## Try the two workflows
 
 1. **Color-Vision Simulation** — Upload [the swatches](samples/swatches.jpg), choose Protanopia, Deuteranopia, Tritanopia or Achromatopsia, and click **Generate**. Compare corresponding colors and download the PNG.
-2. **Hidden Number Detection** — Choose [one digit](samples/dots-7.png) and click **Detect Number**. Inspect the prediction and download the black-and-white mask. Try [two digits](samples/dots-23.png) or a [low-score example](docs/test-330001.png) to see “Number not confidently recognized.” The app withholds the answer when the highest score is below 90% or the rejection class wins. If colors cannot be separated, no mask is offered.
+2. **Hidden Number Detection** — Upload the [single-digit sample](samples/dots-7.png) and click **Detect Number**. If the colors separate, you can inspect and download the mask even when no digit appears. The app withholds predictions below 90% or when the rejection class wins. Try the [two-digit sample](samples/dots-23.png) or the [low-score example](docs/test-330001.png) to explore this behavior.
 
-Additional views: [VisionAccess home](docs/home.png) · [Protanopia comparison](docs/simulation.png) · [Enhanced dot pattern with CNN prediction](docs/dots.png)
+Additional views: [VisionAccess home](docs/home.png) · [Protanopia comparison](docs/simulation.png) · [Experimental CNN prediction on a synthetic sample](docs/dots.png)
 
 [Mobile layout](docs/mobile.png) · [Interview notes and CNN evaluation](docs/interview.md)
 
@@ -46,18 +50,22 @@ Additional views: [VisionAccess home](docs/home.png) · [Protanopia comparison](
 - **Enhancement** uses OpenCV to convert a preview of up to 768 pixels per side to Lab. Ignoring lightness helps group similarly colored dots with differing brightness. After excluding nearly neutral pixels, scikit-learn K-Means fits two centers to up to 10,000 samples and assigns the remaining colored pixels. The smaller group is treated as foreground. Morphological closing connects nearby dots and a median filter reduces speckles. Fixed thresholds reject weak separation. This heuristic can select the background, merge strokes or miss low-saturation patterns. It cannot tell whether the shape is a digit.
 - **tests/test_studio.py** covers processing, privacy defaults and Streamlit interaction. **tests/test_recognition.py** checks the exported model and example predictions. **samples/generate.py** regenerates the three original synthetic examples with fixed seeds. They are demonstrations, not clinical plates or a held-out recognition dataset.
 
-## Single-digit CNN
+## Experimental single-digit CNN
 
 The app loads only local numeric arrays from **digit_cnn.npz** with pickle disabled. **recognition.py** crops the dark foreground, keeps its aspect ratio and centers it in a 32×32 grayscale canvas. Two padded 3×3 convolutions (8 then 16 channels), each with ReLU and 2×2 max pooling, feed a 1,024-to-11 linear layer. Softmax produces scores for 0–9 and a reject class trained on digit pairs. NumPy implements the same forward pass as PyTorch. The model has 12,523 trainable parameters. Training never runs on app startup.
 
-| Original synthetic split | Digit accuracy before threshold | Accepted digits | Correct among accepted | Pairs accepted |
+### Synthetic evaluation
+
+The training, validation and test images share a generator and palette choices. These results do not establish accuracy on real plates or photographs.
+
+| Synthetic split | Digit accuracy before threshold | Accepted digits | Correct among accepted | Pairs accepted |
 |---|---:|---:|---:|---:|
 | Validation | 288/300 (96.0%) | 284 | 280/284 (98.59%) | 0/30 |
 | Test | 386/400 (96.5%) | 380 | 373/380 (98.16%) | 0/40 |
 
-At the fixed 0.90 cutoff, 373 of all 400 test digits received a correct displayed prediction, 20 were withheld and 7 were wrong. Including the separate pair class, raw accuracy was 318/330 on validation and 426/440 on test. These are synthetic results only. The splits share a generator and palette choices. Real plates, photos, unseen color schemes, arbitrary objects and multi-digit recognition have no reliability guarantee. The score is not a calibrated probability of correctness.
+At the fixed 0.90 cutoff, 373 of 400 synthetic test digits received a correct displayed prediction, 20 were withheld and 7 were wrong. Including the separate pair class, raw accuracy was 318/330 on validation and 426/440 on test. The score is not a calibrated probability of correctness. The model cannot read multiple digits and may misclassify unfamiliar color schemes or unrelated images.
 
-| Test input | Actual | Highest score | Display |
+| Synthetic input | Actual | Highest score | Display |
 |---|---:|---:|---|
 | ![Seven](docs/test-330007.png) | 7 | 7 at 99.66% | 7 |
 | ![One](docs/test-330001.png) | 1 | 2 at 82.40% | Withheld |
@@ -71,6 +79,10 @@ The optional **train_cnn.py** script needs PyTorch (tested with 2.12.0) in addit
 The generator varies dot placement, radii, colors, scale, rotation and stroke thickness. Each image goes through the same K-Means and normalization pipeline as uploads. The three splits use disjoint seed ranges and OpenCV fonts. Training uses Simplex, Duplex, Complex and Triplex. Validation uses Plain and test uses Complex Small. All 2,530 RGB images and their normalized inputs passed duplicate checks. No held-out image was used for gradient updates. There were 160, 30 and 40 examples per class in train, validation and test respectively. The test split was evaluated after training and validation. The examples above are now regression fixtures, so use a fresh independent test set for future tuning.
 
 One CPU thread, batch size 32, Adam at 0.003, cross-entropy and 10 epochs took 2.804 seconds for optimization, 31.687 seconds including generation and evaluation. Peak process memory was about 492 MiB on the development Mac. The training script checks for peak usage above 1,250 MiB or elapsed time above 180 seconds. Results and timing can vary by environment.
+
+## Future Improvements
+
+Work toward reliable hidden-number recognition across different dot patterns, palettes and lighting conditions. Evaluate on independent, labeled real images and report incorrect predictions and rejection rates alongside accuracy.
 
 ## Verification and privacy
 
