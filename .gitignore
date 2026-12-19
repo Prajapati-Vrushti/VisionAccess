@@ -72,3 +72,6 @@ downloads/
 !/docs/test-330010.png
 !/docs/test-330072.png
 !/docs/test-330100.png
+
+# Machine-specific local launcher
+/Start-VisionAccess.command

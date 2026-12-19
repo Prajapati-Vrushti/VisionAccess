@@ -7,7 +7,11 @@ import streamlit as st
 from recognition import recognize
 from processing import FORMATS, MATRICES, apply_kmeans, load_image, png_bytes, simulate_color_blindness
 
-st.set_page_config(page_title="VisionAccess", layout="wide")
+st.set_page_config(
+    page_title="VisionAccess",
+    page_icon=(Path(__file__).parent / "assets/favicon.svg").read_text(encoding="utf-8"),
+    layout="wide",
+)
 SIM = "Color-Vision Simulation"
 DOTS = "Hidden Number Detection"
 
