@@ -1,0 +1,105 @@
+{
+  "torch_version": "2.12.0",
+  "threads": 1,
+  "epochs": 10,
+  "threshold": 0.9,
+  "training_images": 1760,
+  "training_seconds": 2.804,
+  "total_seconds": 31.687,
+  "peak_mb": 492.3,
+  "parameters": 12523,
+  "bytes": 51590,
+  "sha256": "94cbcf66fbc6df72926e057d66abde3c4cf6877812716872a984d7243055aa61",
+  "validation": {
+    "total": 330,
+    "correct": 318,
+    "digits": 300,
+    "digit_correct": 288,
+    "accepted_digits": 284,
+    "accepted_correct": 280,
+    "false_accept_pairs": 0,
+    "mistakes": [
+      {
+        "seed": 220008,
+        "actual": 8,
+        "top": 6,
+        "score": 0.99371,
+        "accepted": true
+      },
+      {
+        "seed": 220030,
+        "actual": 8,
+        "top": 6,
+        "score": 0.9231,
+        "accepted": true
+      },
+      {
+        "seed": 220041,
+        "actual": 8,
+        "top": 6,
+        "score": 0.65787,
+        "accepted": false
+      },
+      {
+        "seed": 220107,
+        "actual": 8,
+        "top": 6,
+        "score": 0.74373,
+        "accepted": false
+      },
+      {
+        "seed": 220116,
+        "actual": 6,
+        "top": 0,
+        "score": 0.48223,
+        "accepted": false
+      }
+    ]
+  },
+  "test": {
+    "total": 440,
+    "correct": 426,
+    "digits": 400,
+    "digit_correct": 386,
+    "accepted_digits": 380,
+    "accepted_correct": 373,
+    "false_accept_pairs": 0,
+    "mistakes": [
+      {
+        "seed": 330001,
+        "actual": 1,
+        "top": 2,
+        "score": 0.82397,
+        "accepted": false
+      },
+      {
+        "seed": 330030,
+        "actual": 8,
+        "top": 6,
+        "score": 0.67523,
+        "accepted": false
+      },
+      {
+        "seed": 330072,
+        "actual": 6,
+        "top": 0,
+        "score": 0.94149,
+        "accepted": true
+      },
+      {
+        "seed": 330100,
+        "actual": 1,
+        "top": 2,
+        "score": 0.99042,
+        "accepted": true
+      },
+      {
+        "seed": 330116,
+        "actual": 6,
+        "top": 8,
+        "score": 0.81284,
+        "accepted": false
+      }
+    ]
+  }
+}

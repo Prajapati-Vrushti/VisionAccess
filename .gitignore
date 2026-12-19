@@ -10,7 +10,8 @@ env/
 ENV/
 
 # Streamlit
-.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 
 # OS files
 .DS_Store
@@ -20,9 +21,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-!.streamlit/
-.streamlit/*
-!.streamlit/config.toml
 .env*
 *.pem
 *.key
@@ -39,5 +37,32 @@ models/
 # Unverified upstream media and standalone experiment outputs
 /images/
 /screenshots/
-/*.jpg
-/*.png
+# Ignore local images and model artifacts except reviewed project assets
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[hH][eE][iI][cC]
+*.npz
+*.npy
+*.pkl
+*.ckpt
+*.safetensors
+*.zip
+private/
+data/
+datasets/
+downloads/
+!/digit_cnn.npz
+!/samples/swatches.jpg
+!/samples/dots-7.png
+!/samples/dots-23.png
+!/docs/home.png
+!/docs/simulation.png
+!/docs/dots.png
+!/docs/mobile.png
+!/docs/test-330001.png
+!/docs/test-330007.png
+!/docs/test-330010.png
+!/docs/test-330072.png
+!/docs/test-330100.png

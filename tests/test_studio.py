@@ -1,6 +1,7 @@
 from io import BytesIO
 from pathlib import Path
 import unittest
+import tomllib
 
 import numpy as np
 from PIL import Image
@@ -68,6 +69,25 @@ class ProcessingTests(unittest.TestCase):
 
 
 class StudioTests(unittest.TestCase):
+    def test_private_defaults(self):
+        config = tomllib.loads((SAMPLES.parent / ".streamlit/config.toml").read_text())
+        self.assertEqual(config["server"]["address"], "127.0.0.1")
+        self.assertTrue(config["server"]["enableCORS"])
+        self.assertTrue(config["server"]["enableXsrfProtection"])
+        self.assertFalse(config["browser"]["gatherUsageStats"])
+        self.assertEqual(config["server"]["maxUploadSize"] * 1024**2, MAX_BYTES)
+        self.assertEqual(config["client"]["showErrorDetails"], "none")
+
+    def test_reselect_feature(self):
+        app = AppTest.from_file("app.py", default_timeout=15).run()
+        app.button[0].click().run()
+        for option, action in [("Color-Vision Simulation", "Generate"),
+                               ("Hidden Number Detection", "Detect Number")]:
+            app.segmented_control[0].select(option).run()
+            app.segmented_control[0].unselect(option).run()
+            self.assertEqual(app.button[1].label, action)
+            self.assertFalse(app.exception)
+
     def test_workflow(self):
         app = AppTest.from_file("app.py", default_timeout=15).run()
         app.button[0].click().run()
@@ -83,6 +103,10 @@ class StudioTests(unittest.TestCase):
         self.assertFalse(app.get("download_button"))
         app.segmented_control[0].select("Hidden Number Detection").run()
         app.file_uploader[0].upload("plate.png", data, "image/png").run()
+        app.button[1].click().run()
+        self.assertTrue(any("Predicted digit: 7" in m.value for m in app.markdown))
+        app.file_uploader[0].clear().run()
+        app.file_uploader[0].upload("pair.png", (SAMPLES / "dots-23.png").read_bytes(), "image/png").run()
         app.button[1].click().run()
         self.assertTrue(any("Number not confidently recognized." in m.value for m in app.markdown))
         self.assertEqual(len(app.get("download_button")), 1)

@@ -1,6 +1,7 @@
 """VisionAccess • local Streamlit entry point."""
 import streamlit as st
 
+from recognition import recognize
 from processing import MATRICES, apply_kmeans, load_image, png_bytes, simulate_color_blindness
 
 st.set_page_config(page_title="VisionAccess", layout="wide")
@@ -10,6 +11,15 @@ DOTS = "Hidden Number Detection"
 
 def clear_result():
     st.session_state.pop("result", None)
+    st.session_state.pop("prediction", None)
+
+
+def choose_feature():
+    # Older Streamlit versions allow deselecting the active segment.
+    if st.session_state.feature is None:
+        st.session_state.feature = st.session_state.active_feature
+    else:
+        clear_result()
 
 
 def navigate(page):
@@ -53,22 +63,22 @@ if home:
     <h2>{SIM}</h2><p>Explore four different color-vision simulations.</p></section>""",
                   unsafe_allow_html=True)
     right.markdown(f"""<section class="feature"><div class="dots" aria-hidden="true"></div>
-    <h2>{DOTS}</h2><p>Use machine learning and deep learning to analyze colored-dot
-    number images.</p></section>""", unsafe_allow_html=True)
-    st.caption("Color clustering is available. CNN number recognition is pending.")
+    <h2>{DOTS}</h2><p>Find a single digit in a colored-dot pattern using a CNN.</p></section>""", unsafe_allow_html=True)
+    st.caption("Single-digit CNN trained on synthetic patterns · For educational use only")
     st.button("Get Started", type="primary", on_click=navigate, args=("analysis",))
 else:
     nav.button("Home", on_click=navigate, args=("home",))
     st.title("Image Analysis")
     mode = st.segmented_control("Choose a feature", [SIM, DOTS], default=SIM,
-                                required=True, width="stretch", on_change=clear_result)
+                                width="stretch", key="feature", on_change=choose_feature)
+    st.session_state.active_feature = mode
     simulation = mode == SIM
     if simulation:
         st.write("Compare an image with an approximate simulation. This is not a medical diagnosis.")
     else:
-        st.write("Choose a colored-dot image. K-Means highlights one color group for inspection.")
-        st.info("CNN recognition pending. Only contrast enhancement is available. "
-                "This educational tool cannot diagnose a condition.")
+        st.write("Upload a colored-dot pattern containing one digit (0–9).")
+        st.info("The CNN learned from synthetic images. Real plates may give incorrect results. "
+                "Model scores can be high even for wrong answers.")
     upload = st.file_uploader("Upload image" if simulation else "Upload colored-dot image",
                               type=["jpg", "jpeg", "png"], on_change=clear_result,
                               help="Still images up to 12 megapixels. Transparency appears white.")
@@ -83,6 +93,12 @@ else:
     if st.button("Generate" if simulation else "Detect Number", type="primary", disabled=image is None):
         st.session_state.result = (simulate_color_blindness(image, condition)
                                    if simulation else apply_kmeans(image))
+        if not simulation and st.session_state.result is not None:
+            try:
+                st.session_state.prediction = recognize(st.session_state.result)
+            except (OSError, ValueError, KeyError):
+                st.session_state.prediction = None
+                st.warning("CNN unavailable. You can still download the enhanced image.")
     if image is not None:
         left, right = st.columns(2)
         if not simulation and "result" in st.session_state:
@@ -91,7 +107,13 @@ else:
         if "result" in st.session_state:
             result = st.session_state.result
             if not simulation:
-                right.write("Number not confidently recognized.")
+                prediction = st.session_state.get("prediction")
+                if prediction is None:
+                    right.write("Number not confidently recognized.")
+                else:
+                    digit, score = prediction
+                    score_text = "≥99.9%" if score >= .999 else f"{score:.1%}"
+                    right.write(f"**Predicted digit: {digit}** · Model score {score_text}")
             if result is None:
                 right.warning("No distinct color groups found. Try a clearer colored-dot image.")
             else:
