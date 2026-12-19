@@ -4,7 +4,17 @@ Explore how a color-coded graphic might look under four color-vision conditions.
 
 **Current status** — Simulation and K-Means enhancement work locally. A small CNN recognizes single digits in synthetic colored-dot patterns. Its model score is uncalibrated and can be high even when the answer is wrong. These are educational approximations and cannot diagnose vision conditions.
 
-![VisionAccess home](docs/home.png)
+## Website Preview
+
+![VisionAccess homepage with Get Started and both image analysis tools](docs/screenshots/home.png)
+
+**Color-Vision Simulation** — Compare the original fruit bowl on the left with the protanopia simulation on the right.
+
+![Red strawberries appear olive in the protanopia simulation, while the blueberries remain blue](docs/screenshots/protanopia.jpg)
+
+**Hidden Number Detection** — The black-and-white mask makes the 7 easier to see in the colored dots.
+
+![Orange and olive dot pattern beside the enhanced image showing a black 7](docs/screenshots/hidden-number.png)
 
 ## Run on Apple Silicon
 
@@ -24,8 +34,7 @@ Open [the local app](http://127.0.0.1:8501) and select **Get Started**. Stop wit
 1. **Color-Vision Simulation** — Upload [the swatches](samples/swatches.jpg), choose Protanopia, Deuteranopia, Tritanopia or Achromatopsia, and click **Generate**. Compare corresponding colors and download the PNG.
 2. **Hidden Number Detection** — Choose [one digit](samples/dots-7.png) and click **Detect Number**. Inspect the prediction and download the black-and-white mask. Try [two digits](samples/dots-23.png) or a [low-score example](docs/test-330001.png) to see “Number not confidently recognized.” The app withholds the answer when the highest score is below 90% or the rejection class wins. If colors cannot be separated, no mask is offered.
 
-![Protanopia comparison](docs/simulation.png)
-![Enhanced dot pattern with CNN prediction](docs/dots.png)
+Additional views: [VisionAccess home](docs/home.png) · [Protanopia comparison](docs/simulation.png) · [Enhanced dot pattern with CNN prediction](docs/dots.png)
 
 [Mobile layout](docs/mobile.png) · [Interview notes and CNN evaluation](docs/interview.md)
 
