@@ -1,5 +1,6 @@
-streamlit
-numpy
-opencv-python
-pillow
-scikit-learn
+streamlit==1.57.0
+numpy==2.4.5
+opencv-python==4.13.0.92
+pillow==12.2.0
+scikit-learn==1.8.0
+threadpoolctl>=3.1,<4

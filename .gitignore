@@ -19,3 +19,25 @@ Thumbs.db
 # Editors
 .vscode/
 .idea/
+
+!.streamlit/
+.streamlit/*
+!.streamlit/config.toml
+.env*
+*.pem
+*.key
+*credentials*
+*secrets*
+uploads/
+models/
+*.pt
+*.pth
+*.onnx
+*.h5
+*.log
+.pytest_cache/
+# Unverified upstream media and standalone experiment outputs
+/images/
+/screenshots/
+/*.jpg
+/*.png
