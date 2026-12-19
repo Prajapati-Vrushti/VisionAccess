@@ -76,23 +76,29 @@ def show_home():
 
 
 def show_number_results(image):
-    original, mask, output = st.columns(3)
+    prediction = st.session_state.get("prediction")
+    rejected = "result" in st.session_state and prediction is None
+    if rejected:
+        with st.container(key="digit_pair"):
+            original, mask = st.columns(2)
+    else:
+        original, mask, output = st.columns(3)
     with original.container(key="digit_original", height=270, vertical_alignment="center"):
         st.image(image, caption="Original Image", width="stretch")
     if "result" not in st.session_state:
         return
     enhanced = st.session_state.result
-    prediction = st.session_state.get("prediction")
     with mask.container(key="digit_mask", height=270, vertical_alignment="center"):
         if enhanced is None:
             st.write("No distinct color groups found. Try a clearer colored-dot image.")
         else:
             st.image(enhanced, caption="Enhanced Image", width="stretch")
-    with output.container(key="digit_result", height=270, vertical_alignment="center", gap=None):
-        if prediction is None:
-            st.html('<h2 class="digit-title">AI Detected Number</h2>')
+    if rejected:
+        # Announce rejection without reserving a third result card.
+        with st.container(key="digit_status"):
             st.write("Number not confidently recognized.")
-        else:
+    else:
+        with output.container(key="digit_result", height=270, vertical_alignment="center", gap=None):
             digit, score = prediction
             score_text = "≥99.9%" if score >= .999 else f"{score:.1%}"
             # Announce the label and value together, even when displayed on separate lines.
