@@ -84,7 +84,7 @@ Images are processed in memory on your computer. The app listens only on localho
 
 ## Author
 
-**Vrushti Prajapati** · [GitHub profile](https://github.com/Prajapati-Vrushti)
+**Vrushtiben Prajapati** · [GitHub profile](https://github.com/Prajapati-Vrushti)
 
 ## My Contributions
 
@@ -102,7 +102,7 @@ Thank you to Begüm Alakuş for releasing [ColorVision-Enhancer](https://github.
 
 ## License
 
-- Original VisionAccess contributions and modifications © 2026 Vrushti Prajapati
+- Original VisionAccess contributions and modifications © 2026 Vrushtiben Prajapati
 - Original ColorVision-Enhancer code © 2026 Begüm Alakuş
 
 VisionAccess is distributed under the [MIT License](LICENSE). You can compare its terms with the [Open Source Initiative’s MIT License text](https://opensource.org/license/mit). Keep both copyright notices and the license text with copies or substantial portions of the software.
