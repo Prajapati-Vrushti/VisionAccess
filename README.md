@@ -86,9 +86,15 @@ Images are processed in memory on your computer. The app listens only on localho
 
 **Vrushti Prajapati** · [GitHub profile](https://github.com/Prajapati-Vrushti)
 
-For VisionAccess, I redesigned the Streamlit interface around a homepage and an image analysis workspace. I expanded the original simulation to four conditions and adapted K-Means to separate colored dots from their background.
+## My Contributions
 
-I also built a synthetic dataset, trained and evaluated the experimental CNN, and added upload validation, downloadable results and automated tests.
+- Redesigned the Streamlit interface with a responsive homepage and a separate image analysis page.
+- Expanded the original deuteranopia simulation to cover four color-vision conditions.
+- Adapted K-Means palette reduction to separate colored dots into foreground and background groups.
+- Developed an experimental CNN to read single digits from enhanced images.
+- Generated synthetic dot patterns and evaluated the CNN on a separate test set.
+- Added upload validation, localhost-only defaults and PNG downloads for both tools.
+- Wrote automated tests and documented the setup, evaluation results and model limitations.
 
 ## Acknowledgements
 
