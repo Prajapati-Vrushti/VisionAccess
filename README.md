@@ -1,8 +1,8 @@
 # VisionAccess
 
-I built VisionAccess to explore how much information an image can lose when colors become hard to tell apart.
-The app lets you compare a photo or graphic with a simulated view and see how color affects the details you notice.
-You can also explore a colored-dot pattern and see whether a small neural network can identify a hidden digit.
+VisionAccess is a local Streamlit app for exploring how color affects what we see in an image. You can compare a photo with four simulated views or enhance a colored-dot pattern to reveal a hidden shape.
+
+I developed VisionAccess independently as an adaptation of Begüm Alakuş’s [ColorVision-Enhancer](#acknowledgements). I wanted to explore two related questions. How does an image change when colors become harder to distinguish? Can separating dots by color help a neural network read a digit?
 
 VisionAccess is an educational project. It cannot test your vision or diagnose a color-vision condition.
 
@@ -82,10 +82,21 @@ Recognition is still unreliable on real images. I’d like to vary the lighting,
 
 Images are processed in memory on your computer. The app listens only on localhost, disables usage reporting and sends no images to external services. The app is not intended for public hosting. Stop the server to clear session data. Downloaded files stay on your device.
 
-## Credits and License
+## Author
 
-I adapted [ColorVision-Enhancer by Begüm Alakuş](https://github.com/begumaLakus/ColorVision-Enhancer), expanding the simulations, adapting K-Means for colored dots and adding the CNN experiment.
+**Vrushti Prajapati** · [GitHub profile](https://github.com/Prajapati-Vrushti)
 
-Copyright (c) 2026 Begüm Alakuş
+For VisionAccess, I redesigned the Streamlit interface around a homepage and an image analysis workspace. I expanded the original simulation to four conditions and adapted K-Means to separate colored dots from their background.
 
-VisionAccess is distributed under the [MIT License](LICENSE). Keep the copyright and license notices with copies or substantial portions of the software.
+I also built a synthetic dataset, trained and evaluated the experimental CNN, and added upload validation, downloadable results and automated tests.
+
+## Acknowledgements
+
+Thank you to Begüm Alakuş for releasing [ColorVision-Enhancer](https://github.com/begumaLakus/ColorVision-Enhancer) under the MIT License. Its Streamlit uploader, color simulation and K-Means palette reduction provided the starting point for VisionAccess.
+
+## License
+
+- Original VisionAccess contributions and modifications © 2026 Vrushti Prajapati
+- Original ColorVision-Enhancer code © 2026 Begüm Alakuş
+
+VisionAccess is distributed under the [MIT License](LICENSE). You can compare its terms with the [Open Source Initiative’s MIT License text](https://opensource.org/license/mit). Keep both copyright notices and the license text with copies or substantial portions of the software.
